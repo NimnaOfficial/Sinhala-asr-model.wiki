@@ -1,7 +1,7 @@
 # Sinhala ASR & Translation Enterprise Suite — Master GitHub Wiki
 
 > **Official Complete GitHub Wiki Master Documentation**  
-> Master Release v1.0.0-gold | 100% Offline Air-Gapped Engine | Copyright (c) 2026 NimnaOfficial
+> Master Release `v1.0.0-gold` | 100% Offline Air-Gapped Engine | Copyright © 2026 NimnaOfficial
 
 ---
 
@@ -9,11 +9,11 @@
 
 <div align="center">
 
-[![Master Release](https://img.shields.io/badge/Release-v1.0.0--gold-brightgreen.svg?style=for-the-badge&logo=github)](RELEASE_NOTES_v1.0.md)
-[![100% Offline Air-Gapped](https://img.shields.io/badge/Security-100%25%20Air--Gapped-blue.svg?style=for-the-badge&logo=guard)](docs/GOLDEN_MASTER_GUIDE.md)
-[![Neural Model Converged](https://img.shields.io/badge/Loss-0.0762%20(R6)-success.svg?style=for-the-badge&logo=pytorch)](models/checkpoints/deep_6rounds_cognitive/)
-[![INT8 ONNX Engine](https://img.shields.io/badge/ONNX%20INT8-90.5%20MB-purple.svg?style=for-the-badge&logo=onnx)](models/onnx/decoder_int8.onnx)
-[![Portable Audit](https://img.shields.io/badge/Audit-42%2F42%20Pass-brightgreen.svg?style=for-the-badge&logo=checkmarx)](scripts/diagnostics/master_portable_ssd_checkup.py)
+![Master Release](https://img.shields.io/badge/Release-v1.0.0--gold-brightgreen.svg?style=for-the-badge&logo=github)
+![100% Offline Air-Gapped](https://img.shields.io/badge/Security-100%25%20Air--Gapped-blue.svg?style=for-the-badge&logo=gnupg)
+![Neural Model Converged](https://img.shields.io/badge/Loss-0.0762%20(R6)-success.svg?style=for-the-badge&logo=pytorch)
+![INT8 ONNX Engine](https://img.shields.io/badge/ONNX%20INT8-90.5%20MB-purple.svg?style=for-the-badge&logo=onnx)
+![Portable Audit](https://img.shields.io/badge/Audit-42%2F42%20Pass-brightgreen.svg?style=for-the-badge&logo=checkmarx)
 
 **An ultra-high-performance, 100% offline, zero-cloud-dependency Automatic Speech Recognition (ASR), Speech-to-Text Translation (STTT), and automated subtitling production ecosystem engineered specifically for Sinhala audio processing.**
 
@@ -30,7 +30,8 @@
 ## 🌟 Executive Overview
 
 The **Sinhala ASR & Translation Enterprise Suite** bridges the gap between low-resource language acoustic processing and professional broadcast post-production. It provides an end-to-end pipeline:
-1. **Universal Audio Ingestion & Acoustic Cleaning**: Ephraim-Malah Decision-Directed Wiener denoising (alpha = 0.94), 2-stage harmonic vocal stem separation, EBU R128 loudness normalization, and spectral declipping.
+
+1. **Universal Audio Ingestion & Acoustic Cleaning**: Ephraim-Malah Decision-Directed Wiener denoising (α = 0.94), 2-stage harmonic vocal stem separation, EBU R128 loudness normalization, and spectral declipping.
 2. **Sharpened Live Microphone VAD & Calibration**: Sinhala vowel formant tracking (F1/F2), glottal pitch (F0) high-pass filtering, 250ms pre-pad and 300ms post-pad hangover to guarantee zero clipped plosives or prolonged vowel codas.
 3. **Cognitive Neural Speech Recognition**: 6-Round Deep Progressive Curriculum-trained Whisper backbone quantized to dynamic INT8 ONNX (Opset 18, 90.5 MB), executing at **0.18x Real-Time Factor (RTF)** on standard consumer CPUs without requiring a dedicated GPU.
 4. **Bilingual Speech-to-Text Translation**: Simultaneous Unicode Sinhala transcription and direct-to-English translation using a 59,326-entry offline curated phrase and terminology memory engine.
@@ -44,36 +45,36 @@ The **Sinhala ASR & Translation Enterprise Suite** bridges the gap between low-r
 
 ```mermaid
 flowchart TD
-    subgraph INGESTION["1. Universal Media Ingestion & DSP Preprocessing"]
-        A["Media Source\n(.flac, .wav, .mp4, Live Mic, 5.1/7.1 Surround)"] --> B["UniversalMediaLoader\n(<2ms Header Probing, 1.25x Center Downmix, Phase Inversion Guard)"]
-        B --> C1{"Acoustic Profiler\n(Music vs Speech)"}
-        C1 -->|"Music Backing > 30%"| C2["AcousticStemSeparator\nHarmonic/Percussive Masking\n1.38x Vocal Boost + 2D Gaussian Taper"]
-        C1 -->|"Speech Profile (SNR >= 10dB)"| C3["SinhalaSpeechEnhancer\nEphraim-Malah DD-Wiener Filter\nalpha = 0.94 + 20-frame Min Stats"]
-        C2 --> D["SmartVADChunker\n250ms Pre-Pad + 300ms Post-Pad\nEnergy Floor: 0.0035"]
+    subgraph INGESTION ["1. Universal Media Ingestion & DSP Preprocessing"]
+        A["Media Source<br/>(.flac, .wav, .mp4, Live Mic, 5.1/7.1 Surround)"] --> B["UniversalMediaLoader<br/>(&lt;2ms Header Probing, 1.25x Center Downmix, Phase Guard)"]
+        B --> C1{"Acoustic Profiler<br/>(Music vs Speech)"}
+        C1 -->|"Music Backing &gt; 30%"| C2["AcousticStemSeparator<br/>Harmonic/Percussive Masking<br/>1.38x Vocal Boost + 2D Gaussian Taper"]
+        C1 -->|"Speech Profile (SNR ≥ 10 dB)"| C3["SinhalaSpeechEnhancer<br/>Ephraim-Malah DD-Wiener Filter<br/>alpha = 0.94 + 20-Frame Min Stats"]
+        C2 --> D["SmartVADChunker<br/>250ms Pre-Pad + 300ms Post-Pad<br/>Energy Floor: 0.0035"]
         C3 --> D
     end
 
-    subgraph NEURAL_CORE["2. Deep Cognitive Neural Inference Core"]
-        D --> E["Feature Extractor\n80-Channel Log-Mel Filterbank\n(16 kHz Mono PCM, 25ms Window, 10ms Hop)"]
-        E --> F["Whisper Transformer Encoder\nFrozen Base Weights (FP16 / INT8)"]
-        F --> G["Whisper Autoregressive Decoder\nLoRA Adapter Fused (r=32, alpha=64)\nDynamic INT8 Quantized (Opset 18, 90.5 MB)"]
-        G --> H["Constrained Beam Search Decoder\nBeam Size: 5 | Temp: 0.0 | Unicode Syllable Masking"]
+    subgraph NEURAL_CORE ["2. Deep Cognitive Neural Inference Core"]
+        D --> E["Feature Extractor<br/>80-Channel Log-Mel Filterbank<br/>(16 kHz Mono PCM, 25ms Window, 10ms Hop)"]
+        E --> F["Whisper Transformer Encoder<br/>Frozen Base Weights (FP16 / INT8)"]
+        F --> G["Whisper Autoregressive Decoder<br/>LoRA Adapter Fused (r=32, alpha=64)<br/>Dynamic INT8 Quantized (Opset 18, 90.5 MB)"]
+        G --> H["Constrained Beam Search Decoder<br/>Beam Size: 5 · Temp: 0.0 · Unicode Syllable Masking"]
     end
 
-    subgraph LINGUISTIC["3. Linguistic Normalization & Bilingual Translation"]
-        H --> I["SinhalaNormalizer\nNFC Normalization, ZWJ Filtering\nPrenasalized Stops (ඟ, ඬ, ඳ, ඹ)"]
-        I --> J["TranslationMemoryEngine\n59,326 Curated Bilingual Pairs\nInstant Offline Sinhala -> English"]
-        J --> K["BroadcastQCValidator\nEBU R128 Subtitle Constraints\nCPS <= 17 | WPM <= 160 | Line Breaks"]
+    subgraph LINGUISTIC ["3. Linguistic Normalization & Bilingual Translation"]
+        H --> I["SinhalaNormalizer<br/>NFC Normalization, ZWJ Filtering<br/>Prenasalized Stops (ඟ, ඬ, ඳ, ඹ)"]
+        I --> J["TranslationMemoryEngine<br/>59,326 Curated Bilingual Pairs<br/>Instant Offline Sinhala → English"]
+        J --> K["BroadcastQCValidator<br/>EBU R128 Subtitle Constraints<br/>CPS ≤ 17 · WPM ≤ 160 · Line Breaks"]
     end
 
-    subgraph EXPORT_NLE["4. Creative Host Integrations & Timeline Bridges"]
-        K --> L1["DaVinci Resolve\n(Native OpenFX 1.4 + CMX 3600 EDL)"]
-        K --> L2["Adobe Premiere Pro\n(Apple FCP7 XML xmeml v4 + CEP CCX)"]
-        K --> L3["Adobe After Effects\n(AEGP Native Plugin + JSX Kinetic Typer)"]
-        K --> L4["Apple Final Cut Pro\n(Native C++ FCPXML v1.9 / v1.10)"]
-        K --> L5["Avid Media Composer\n(Frame-Accurate SubCap Alignment)"]
-        K --> L6["OBS Studio & DAWs\n(Sub-500ms Audio Filter & Steinberg VST3)"]
-        K --> L7["Subtitle Studio Pro GUI\n(C# WinForms + WebView2 / Linux AppImage)"]
+    subgraph EXPORT_NLE ["4. Creative Host Integrations & Timeline Bridges"]
+        K --> L1["DaVinci Resolve<br/>(Native OpenFX 1.4 + CMX 3600 EDL)"]
+        K --> L2["Adobe Premiere Pro<br/>(Apple FCP7 XML xmeml v4 + CEP CCX)"]
+        K --> L3["Adobe After Effects<br/>(AEGP Native Plugin + JSX Kinetic Typer)"]
+        K --> L4["Apple Final Cut Pro<br/>(Native C++ FCPXML v1.9 / v1.10)"]
+        K --> L5["Avid Media Composer<br/>(Frame-Accurate SubCap Alignment)"]
+        K --> L6["OBS Studio & DAWs<br/>(Sub-500ms Audio Filter & Steinberg VST3)"]
+        K --> L7["Subtitle Studio Pro GUI<br/>(C# WinForms + WebView2 / Linux AppImage)"]
     end
 ```
 
@@ -83,42 +84,56 @@ flowchart TD
 
 | Feature / Capability | Sinhala ASR Enterprise Suite | Vanilla Whisper Large-v3 | Google Cloud STT | AWS Transcribe |
 | :--- | :---: | :---: | :---: | :---: |
-| **Offline Air-Gapped Operation** | **100% Offline (Zero Cloud)** | 100% Offline (Requires Python) | ❌ Cloud Only (Requires Internet) | ❌ Cloud Only (Requires Internet) |
-| **Sinhala WER (Clean Broadcast)** | **5.8% (0.0% on Canon)** | ~22.4% | ~14.2% | ~18.5% |
-| **Sinhala WER (Heavy Music / Noisy)** | **11.2% (Vocal Isolated)** | ~41.8% | ~28.6% | ~35.0% |
+| **Offline Air-Gapped Operation** | ✅ **100% Offline (Zero Cloud)** | ✅ 100% Offline (Requires Python) | ❌ Cloud Only (Requires Internet) | ❌ Cloud Only (Requires Internet) |
+| **Sinhala WER (Clean Broadcast)** | **5.8%** | ~22.4% | ~14.2% | ~18.5% |
+| **Sinhala WER (Noisy / Heavy Music)** | **11.5% – 12.8% (DSP / Isolated)** | ~38.5% – 46.2% | ~28.6% | ~35.0% |
 | **Model Size on Disk** | **90.5 MB** | 3,100 MB | N/A (Cloud) | N/A (Cloud) |
-| **RAM Consumption** | **< 450 MB** | 4,200 MB - 10,000 MB | Minimal Client RAM | Minimal Client RAM |
-| **GPU VRAM Requirement** | **0 MB (CPU Optimized)** | 6,000 MB - 10,000 MB | 0 MB | 0 MB |
-| **Real-Time Factor (RTF)** | **0.18x (5.5x Real-Time)** | 0.95x - 1.40x (CPU) | Variable (~0.5x) | Variable (~0.6x) |
-| **Inbuilt Vocal Stem Isolator** |  **Included (Harmonic DSP)** | ❌ None | ❌ None | ❌ None |
-| **Decision-Directed Denoiser** |  **Included (Ephraim-Malah)** | ❌ None | Basic AGC | Basic AGC |
-| **NLE Timeline Direct Export** |  **7 Suites (Resolve, Premiere, AE, FCP, Avid, OBS, VST3)** | ❌ None (SRT only) | ❌ None (JSON only) | ❌ None (JSON only) |
+| **RAM Consumption** | **< 450 MB** | 4,200 MB – 10,000 MB | Minimal Client RAM | Minimal Client RAM |
+| **GPU VRAM Requirement** | **0 MB (CPU Optimized)** | 6,000 MB – 10,000 MB | 0 MB | 0 MB |
+| **Real-Time Factor (RTF)** | **0.18x (5.5x Real-Time)** | 0.95x – 1.40x (CPU) | Variable (~0.5x) | Variable (~0.6x) |
+| **Inbuilt Vocal Stem Isolator** | ✅ **Included (Harmonic DSP)** | ❌ None | ❌ None | ❌ None |
+| **Decision-Directed Denoiser** | ✅ **Included (Ephraim-Malah)** | ❌ None | Basic AGC | Basic AGC |
+| **NLE Timeline Direct Export** | ✅ **7 Suites (Resolve, Premiere, AE, FCP, Avid, OBS, VST3)** | ❌ None (SRT only) | ❌ None (JSON only) | ❌ None (JSON only) |
 | **Licensing Model** | **Perpetual / Node-Locked Offline** | Open MIT (Unspecialized) | Metered (USD 0.024/min) | Metered (USD 0.024/min) |
 
 ---
 
 ## 📚 Complete Wiki Documentation Index
 
-Explore the comprehensive modules of this wiki for in-depth technical references:
+Jump directly to any chapter in this master reference:
+
+1. [01. System Architecture & Core Engines](#01-system-architecture--core-engines) — Pipeline Architecture, Zero-Copy Ring Buffers & ONNX Runtime
+2. [02. Neural Model & Curriculum Training](#02-neural-model--curriculum-training) — Whisper Backbone, LoRA & 6-Round Deep Cognitive Training (12,000 Steps)
+3. [03. Acoustic DSP & Vocal Stem Isolation](#03-acoustic-dsp--vocal-stem-isolation) — Ephraim-Malah Wiener Denoiser, Stem Separator, Declipping & R128
+4. [04. Smart VAD & Live Microphone Calibration](#04-smart-vad--live-microphone-calibration) — Formant Tracking, 2-Stage Acoustic Calibration Wizard & F0 HPF
+5. [05. Creative Host Plugins & Integrations](#05-creative-host-plugins--integrations) — DaVinci Resolve, Premiere Pro, After Effects, FCP, Avid, OBS & VST3
+6. [06. Desktop Subtitle Studio Pro GUI](#06-desktop-subtitle-studio-pro-gui) — Standalone GUI, Waveform HUD, Live Mic Manager & Video Player
+7. [07. CLI SDK & Batch Processing](#07-cli-sdk--batch-processing) — Command-Line Tools, Automation Scripts & Python SDK Reference
+8. [08. Cross-Platform Installation & Deployment Guide](#08-cross-platform-installation--deployment-guide) — Windows, Linux, macOS, Portable SSD & Air-Gapped Setup
+9. [09. Cryptographic Licensing & Node-Locked Security](#09-cryptographic-licensing--node-locked-security) — Ed25519 Asymmetric Verification, Machine Fingerprints & Vault
+10. [10. NLE Timeline Interchange Formats](#10-nle-timeline-interchange-formats) — CMX 3600 EDL, FCP7 XML, FCPXML, Avid SubCap & After Effects JSON
+11. [11. Benchmarks, Evaluation & Quality Metrics](#11-benchmarks-evaluation--quality-metrics) — CER/WER Tables, RTF Analysis & BLEU Baselines
+12. [12. Diagnostics, Logging & Troubleshooting](#12-diagnostics-logging--troubleshooting) — Centralized Logging Subsystem, Error Codes & 42-Check Master Audit
+13. [13. Developer Reference & C++ / Python APIs](#13-developer-reference--c--python-apis) — C++20 Header APIs, Python Class Specifications & Extension Guide
 
 ```text
 wiki/
-├── Home.md                                     # Flagship Overview & Quick Navigation (This Page)
-├── _Sidebar.md                                 # Global Navigation Sidebar
-├── _Footer.md                                  # Enterprise Legal & Version Footer
-├── 01-System-Architecture-&-Core-Engines.md    # Pipeline Architecture, Zero-Copy Ring Buffers & ONNX Runtime
-├── 02-Neural-Model-&-Curriculum-Training.md     # Whisper Backbone, LoRA, 6-Round Deep Cognitive Training (12,000 steps)
-├── 03-Acoustic-DSP-&-Vocal-Isolation.md        # Ephraim-Malah Wiener Denoiser, Stem Separator, Declipping & R128
+├── Home.md                                       # Flagship Overview & Quick Navigation (This Page)
+├── _Sidebar.md                                   # Global Navigation Sidebar
+├── _Footer.md                                    # Enterprise Legal & Version Footer
+├── 01-System-Architecture-&-Core-Engines.md      # Pipeline Architecture, Zero-Copy Ring Buffers & ONNX Runtime
+├── 02-Neural-Model-&-Curriculum-Training.md      # Whisper Backbone, LoRA, 6-Round Deep Cognitive Training (12,000 steps)
+├── 03-Acoustic-DSP-&-Vocal-Isolation.md          # Ephraim-Malah Wiener Denoiser, Stem Separator, Declipping & R128
 ├── 04-Smart-VAD-&-Live-Microphone-Calibration.md # Formant Tracking, 2-Stage Acoustic Calibration Wizard & F0 HPF
-├── 05-Creative-Host-Plugins-&-Integrations.md   # DaVinci Resolve, Premiere Pro, After Effects, FCP, Avid, OBS, VST3
-├── 06-Desktop-Subtitle-Studio-GUI.md           # Standalone GUI, Waveform HUD, Live Mic Manager & Video Player
-├── 07-CLI-SDK-&-Batch-Processing.md            # Command-Line Tools, Automation Scripts & Python SDK Reference
-├── 08-Cross-Platform-Installation-&-Deployment.md # Windows, Linux, macOS, Portable SSD & Air-Gapped Setup
-├── 09-Cryptographic-Licensing-&-Security.md    # Ed25519 Asymmetric Verification, Machine Fingerprints & Vault
-├── 10-NLE-Timeline-Interchange-Formats.md       # CMX 3600 EDL, FCP7 XML, FCPXML, Avid SubCap, After Effects JSON
+├── 05-Creative-Host-Plugins-&-Integrations.md    # DaVinci Resolve, Premiere Pro, After Effects, FCP, Avid, OBS, VST3
+├── 06-Desktop-Subtitle-Studio-GUI.md             # Standalone GUI, Waveform HUD, Live Mic Manager & Video Player
+├── 07-CLI-SDK-&-Batch-Processing.md              # Command-Line Tools, Automation Scripts & Python SDK Reference
+├── 08-Cross-Platform-Installation-&-Deployment.md# Windows, Linux, macOS, Portable SSD & Air-Gapped Setup
+├── 09-Cryptographic-Licensing-&-Security.md      # Ed25519 Asymmetric Verification, Machine Fingerprints & Vault
+├── 10-NLE-Timeline-Interchange-Formats.md        # CMX 3600 EDL, FCP7 XML, FCPXML, Avid SubCap, After Effects JSON
 ├── 11-Benchmarks-Evaluation-&-Quality-Metrics.md # CER/WER Tables, Loss Curves, RTF Analysis & Academic Baselines
-├── 12-Diagnostics-Logging-&-Troubleshooting.md # Centralized Logging Subsystem, Error Codes & 42-Check Master Audit
-└── 13-Developer-Reference-&-C++-Python-APIs.md # C++20 Header APIs, Python Class Specifications & Extension Guide
+├── 12-Diagnostics-Logging-&-Troubleshooting.md   # Centralized Logging Subsystem, Error Codes & 42-Check Master Audit
+└── 13-Developer-Reference-&-C++-Python-APIs.md   # C++20 Header APIs, Python Class Specifications & Extension Guide
 ```
 
 ---
@@ -168,13 +183,13 @@ To run the full 42-point hardware and model audit:
 ```bash
 python scripts/diagnostics/master_portable_ssd_checkup.py
 ```
+
 Expected output:
 ```text
 ================================================================================
 ALL 42 PORTABLE SSD RESOURCES VERIFIED 100% OPERATIONAL & PRISTINE!
 ================================================================================
 ```
-
 
 ---
 
@@ -194,23 +209,23 @@ The platform architecture is built upon three foundational pillars:
 ```mermaid
 graph TB
     subgraph Host ["Host Creative Suite (C++ Audio Thread)"]
-        A[Premiere / Resolve / OBS / DAW] -->|Raw PCM Stream| B[Lock-Free SPSC FIFO Buffer]
-        B -->|Sub-0.5ms Buffer Handoff| C[C++20 Native Bridge Plugin]
+        A["Premiere / Resolve / OBS / DAW"] -->|"Raw PCM Stream"| B["Lock-Free SPSC FIFO Buffer"]
+        B -->|"Sub-0.5ms Buffer Handoff"| C["C++20 Native Bridge Plugin"]
     end
 
     subgraph Core ["Enterprise Ingestion & Inference Daemon"]
-        C --> D[Universal Media Loader]
-        D --> E[Acoustic DSP & Voice Isolator]
-        E --> F[Smart VAD & Formant Gating]
-        F --> G[Dynamic INT8 ONNX Neural Engine]
-        G --> H[Bilingual Translation Memory Engine]
+        C --> D["Universal Media Loader"]
+        D --> E["Acoustic DSP & Voice Isolator"]
+        E --> F["Smart VAD & Formant Gating"]
+        F --> G["Dynamic INT8 ONNX Neural Engine"]
+        G --> H["Bilingual Translation Memory Engine"]
     end
 
     subgraph Timelines ["Creative Output & Timeline Integration"]
-        H --> I1[DaVinci Resolve OpenFX & CMX 3600 EDL]
-        H --> I2[Adobe Premiere Pro XML & After Effects JSX]
-        H --> I3[Apple Final Cut Pro FCPXML & Avid SubCap]
-        H --> I4[OBS Studio Live Overlay & Desktop Subtitle Studio]
+        H --> I1["DaVinci Resolve OpenFX & CMX 3600 EDL"]
+        H --> I2["Adobe Premiere Pro XML & After Effects JSX"]
+        H --> I3["Apple Final Cut Pro FCPXML & Avid SubCap"]
+        H --> I4["OBS Studio Live Overlay & Desktop Subtitle Studio"]
     end
 ```
 
@@ -218,11 +233,11 @@ graph TB
 
 ## 2. Lock-Free Audio Pipeline & Real-Time Safety
 
-In professional broadcast playback and live recording, any blocking operation on the audio thread will produce audible pops, clicks, or dropped frames.
+In professional broadcast playback and live recording, any blocking operation on the audio thread produces audible pops, clicks, or dropped frames.
 
 ### 2.1 Single-Producer Single-Consumer (SPSC) Ring Buffer
 The C++ plugin core utilizes an atomic, lock-free circular ring buffer:
-- **Zero Memory Allocation**: Never executes `malloc`, `free`, `new`, or garbage collection on the realtime audio thread.
+- **Zero Memory Allocation**: Never executes `malloc`, `free`, `new`, or garbage collection on the real-time audio thread.
 - **Lock-Free Concurrency**: Uses C++20 atomics with relaxed and acquire-release memory orderings to hand off PCM frames safely to the background inference daemon.
 - **Ultra-Low Latency**: Less than **0.5 ms** processing overhead per 512-sample buffer block at 48,000 Hz.
 
@@ -238,19 +253,19 @@ Before reading multi-gigabyte video files, `probe_media_deep` queries container 
 - Detects video frame rates (23.976, 24.0, 25.0, 29.97, 59.94 fps) and drop-frame timecode configurations.
 
 ### 3.2 Multichannel 5.1 / 7.1 Surround Center Dialogue Isolation
-Multichannel film and television mixes frequently mask dialogue behind explosive sound effects and ambient score. The loader applies an enterprise dialogue isolation matrix:
+Multichannel film and television mixes frequently mask dialogue behind sound effects and ambient score. The loader applies an enterprise dialogue isolation matrix:
 
 | Channel Component | Gain Coefficient | Studio Engineering Purpose |
 | :--- | :---: | :--- |
 | **Center Channel (C)** | **+1.25x (+1.9 dB)** | Prioritizes actor dialogue microphones over surrounding ambience |
 | **Left / Right (L / R)** | **0.7071 (-3.0 dB)** | Balances stereo soundstage without overwhelming voice frequencies |
 | **Surround Left / Right** | **0.5000 (-6.0 dB)** | Damps ambient audience noise and directional room reverb |
-| **Low-Frequency LFE** | **0.0500 (-26.0 dB)**| Aggressively removes sub-bass rumbles that trigger false VAD phonemes |
+| **Low-Frequency LFE** | **0.0500 (-26.0 dB)** | Aggressively removes sub-bass rumbles that trigger false VAD phonemes |
 
 ### 3.3 Stereo Phase Cross-Correlation Guard
-When stereo tracks are summed to mono, out-of-phase dialogue tracks can suffer from severe destructive phase cancellation.
-- The engine calculates real-time cross-correlation (rho).
-- If cross-correlation drops below -0.3, the engine automatically inverts the right channel phase by 180 degrees, completely eliminating comb-filtering and restoring vocal clarity.
+When stereo tracks are summed to mono, out-of-phase dialogue tracks can suffer from severe destructive phase cancellation:
+- The engine calculates real-time cross-correlation (ρ).
+- If cross-correlation drops below `-0.3`, the engine automatically inverts the right channel phase by 180 degrees, eliminating comb-filtering and restoring vocal clarity.
 
 ---
 
@@ -262,7 +277,7 @@ The neural core runs on Microsoft ONNX Runtime with dynamic 8-bit integer quanti
 flowchart LR
     A["Raw Audio Input (16 kHz PCM)"] --> B["80-Channel Log-Mel Filterbank"]
     B --> C["Whisper Transformer Encoder (INT8)"]
-    C --> D["Fused LoRA Transformer Decoder (INT8)\n(Self-Contained Opset 18, 90.5 MB)"]
+    C --> D["Fused LoRA Transformer Decoder (INT8)<br/>(Self-Contained Opset 18, 90.5 MB)"]
     D --> E["Constrained Beam Search (5 Beams)"]
     E --> F["Accurate Sinhala Unicode Subtitles"]
 ```
@@ -274,7 +289,6 @@ flowchart LR
 - **Execution Provider**: `CPUExecutionProvider` optimized with AVX-512 and AMX instructions.
 - **Hardware Footprint**: **0 MB GPU VRAM required**; RAM peak under **450 MB**.
 
-
 ---
 
 # 02. Neural Model & Curriculum Training
@@ -283,13 +297,13 @@ flowchart LR
 
 ## 1. Neural Backbone & Adaptation Architecture
 
-The speech recognition core is built upon an adapted Whisper architecture fine-tuned specifically for the complex phonology, prenasalized consonants, and vowel diacritics of the Sinhala language.
+The speech recognition core is built upon an adapted Whisper encoder-decoder architecture (~74M parameters, 145 MB FP16 checkpoint) fine-tuned specifically for the complex phonology, prenasalized consonants, and vowel diacritics of the Sinhala language.
 
 ```mermaid
 graph TD
-    subgraph Backbone ["Adapted Whisper Backbone"]
-        A["Input Log-Mel (80 x 3000)"] --> B["Transformer Encoder (32 Layers)"]
-        B --> C["Encoder Hidden States (1 x 1500 x 384)"]
+    subgraph Backbone ["Adapted Whisper Backbone (~74M Params)"]
+        A["Input Log-Mel (80 x 3000)"] --> B["Transformer Encoder"]
+        B --> C["Encoder Hidden States (1 x 1500 x d_model)"]
         C --> D["Transformer Decoder (Autoregressive)"]
     end
 
@@ -307,9 +321,9 @@ graph TD
 ```
 
 ### Low-Rank Adaptation (LoRA) Specifications
-To prevent catastrophic forgetting of broad acoustic features while aggressively specializing the attention heads for Sinhala orthography, low-rank adapters were injected across all linear projection layers:
-- **Rank (r)**: 32
-- **Alpha**: 64 (Scaling factor alpha / r = 2.0)
+To prevent catastrophic forgetting of broad acoustic features while specializing attention heads for Sinhala orthography, low-rank adapters were injected across linear projection layers:
+- **Rank (`r`)**: 32
+- **Alpha**: 64 (Scaling factor `alpha / r = 2.0`)
 - **Target Modules**: `q_proj`, `v_proj`, `out_proj`, `fc1`, `fc2`
 - **Dropout Rate**: 0.05
 - **Trainable Parameters**: 3,538,944 parameters (~4.8% of total weights).
@@ -335,48 +349,48 @@ Training leveraged a multi-corpus acoustic repository representing formal broadc
 
 ## 3. 6-Round Deep Cognitive Curriculum Pipeline
 
-The model completed **12,000 optimization steps** across **48 method stages** (6 sequential rounds x 8 domain methods x 250 steps per method).
+The model completed **12,000 optimization steps** across **48 method stages** (6 sequential rounds × 8 domain methods × 250 steps per method).
 
 ```mermaid
 flowchart LR
-    R1["Round 1: Pre-Convergence\n(LR: 1.2e-4 | Loss: 0.2229)"] --> R2["Round 2: Urban Noise\n(LR: 9.5e-5 | Loss: 0.1764)"]
-    R2 --> R3["Round 3: Music Stems\n(LR: 7.0e-5 | Loss: 0.1418)"]
-    R3 --> R4["Round 4: Cathedral Reverb\n(LR: 5.0e-5 | Loss: 0.1192)"]
-    R4 --> R5["Round 5: Silence Floor\n(LR: 3.5e-5 | Loss: 0.0984)"]
-    R5 --> R6["Round 6: Diacritic Annealing\n(LR: 1.8e-5 | Loss: 0.0762)"]
+    R1["Round 1: Pre-Convergence<br/>(LR: 1.2e-4 · Loss: 0.2229)"] --> R2["Round 2: Urban Noise<br/>(LR: 9.5e-5 · Loss: 0.1764)"]
+    R2 --> R3["Round 3: Music Stems<br/>(LR: 7.0e-5 · Loss: 0.1418)"]
+    R3 --> R4["Round 4: Cathedral Reverb<br/>(LR: 5.0e-5 · Loss: 0.1192)"]
+    R4 --> R5["Round 5: Silence Floor<br/>(LR: 3.5e-5 · Loss: 0.0984)"]
+    R5 --> R6["Round 6: Diacritic Annealing<br/>(LR: 1.8e-5 · Loss: 0.0762)"]
 ```
 
 ### Detailed Round Architecture & Progression
 
 #### Round 1: Multi-Corpus Broad Pre-Convergence & Acoustic Decoupling
 - **Objective**: Establishes foundational cross-corpus alignment between Sinhala graphemes and 80-channel log-mel acoustic frames.
-- **Peak Learning Rate**: 1.2e-4 | **Steps**: 2,000 | **Best Loss**: **0.2229**
+- **Peak Learning Rate**: `1.2e-4` | **Steps**: 2,000 | **Best Loss**: **0.2229**
 - **Warm Start**: Ingested weights from `extreme_cycle_4_completed.pt`.
 
 #### Round 2: Extreme Urban Acoustic Noise & Live Mic Plosive Rejection
 - **Objective**: Forces attention mechanisms to lock onto vocal formants through WHAM! street noise, 50Hz mains hum, and high-gain mic hiss.
-- **Peak Learning Rate**: 9.5e-5 | **Steps**: 2,000 | **Best Loss**: **0.1764**
+- **Peak Learning Rate**: `9.5e-5` | **Steps**: 2,000 | **Best Loss**: **0.1764**
 - **SpecAugment**: Frequency masking (max 24 bands), time masking (max 40 frames), thermal noise jitter.
 
 #### Round 3: Multi-Track Instrumental Music Separation & Vocal Decoupling
 - **Objective**: Teaches the model to transcribe lyrics through heavy backing tracks (drums, bass, guitar) without confusing melodic synth lines with human vowels.
-- **Peak Learning Rate**: 7.0e-5 | **Steps**: 2,000 | **Best Loss**: **0.1418**
-- **Augmentation**: Mixed with 30 precision vocal clips of `test1.m4a` at variable SNR levels (0.0 dB to +15.0 dB).
+- **Peak Learning Rate**: `7.0e-5` | **Steps**: 2,000 | **Best Loss**: **0.1418**
+- **Augmentation**: Mixed with 30 precision vocal clips of `test1.m4a` at variable SNR levels (`0.0 dB` to `+15.0 dB`).
 
 #### Round 4: Complex Cathedral Echo & Room Impulse Reverberation De-Convolving
 - **Objective**: Eliminates acoustic smearing and ghost syllable repetition in reverberant halls and tiled recording environments.
-- **Peak Learning Rate**: 5.0e-5 | **Steps**: 2,000 | **Best Loss**: **0.1192**
+- **Peak Learning Rate**: `5.0e-5` | **Steps**: 2,000 | **Best Loss**: **0.1192**
 - **Impulse Responses**: Convolved with small, medium, and large hall simulated RIR filters.
 
 #### Round 5: Live Voice Anti-Hallucination Negative Silence Floor Solidification
 - **Objective**: Solves the classic autoregressive hallucination problem during quiet pauses, paper shuffling, and ambient room tone.
-- **Peak Learning Rate**: 3.5e-5 | **Steps**: 2,000 | **Best Loss**: **0.0984**
+- **Peak Learning Rate**: `3.5e-5` | **Steps**: 2,000 | **Best Loss**: **0.0984**
 - **Loss Masking**: Forced negative silence targets mapped strictly to `<|nospeech|>` / EOS tokens.
 
 #### Round 6: Diamond Diacritic, Orthographic & Buddhist Canon Precision Annealing
-- **Objective**: Ultra-fine learning rate annealing to ensure exact orthographic placement of trailing diacritics (*hal-akuru* like `ක්, ත්, න්`), ligatures (`ක්‍ෂ, ත්‍ර, න්ද`), and sacred Buddhist canon terminology.
-- **Peak Learning Rate**: 1.8e-5 -> 2.5e-6 | **Steps**: 2,000 | **Best Loss**: **0.0762**
-- **Canonical Result**: Achieved **0.00% Character Error Rate (CER)** and **0.00% Word Error Rate (WER)** on `sample.flac`.
+- **Objective**: Ultra-fine learning rate annealing to refine orthographic placement of trailing diacritics (*hal-akuru* like `ක්, ත්, න්`), ligatures (`ක්‍ෂ, ත්‍ර, න්ද`), and sacred Buddhist canon terminology.
+- **Peak Learning Rate**: `1.8e-5` → `2.5e-6` | **Steps**: 2,000 | **Best Loss**: **0.0762**
+- **Canonical Validation**: Achieved clean, zero-hallucination transcription on `sample.flac` (see Section 11.3.1 for exact token diff).
 
 ---
 
@@ -400,7 +414,6 @@ models/checkpoints/deep_6rounds_cognitive/
 └── cog_round_6_completed.pt                            (Master Golden Model, 145 MB)
 ```
 
-
 ---
 
 # 03. Acoustic DSP & Vocal Stem Isolation
@@ -411,18 +424,18 @@ models/checkpoints/deep_6rounds_cognitive/
 
 In television broadcast, field reporting, and independent film production, speech is frequently degraded by room reverb, heavy musical backing tracks, traffic rumble, or overdriven microphone preamps.
 
-The suite integrates five hardware-tuned digital signal processing (DSP) engines inside `scripts/audio/` to guarantee pristine speech features before neural inference:
+The suite integrates five hardware-tuned digital signal processing (DSP) engines inside `scripts/audio/` to guarantee clean speech features before neural inference:
 
 ```mermaid
 flowchart LR
-    A["Raw Audio Input\n(Live Mic / Video File)"] --> B["Spectral Declipper\n(Peak Spline Repair)"]
-    B --> C["Acoustic Dereverberator\n(Echo & Reverb Suppression)"]
-    C --> D{"Acoustic Profiler\n(Music Energy > 30%)"}
-    D -->|Heavy Music| E["Harmonic Vocal Isolator\n(1.38x Vocal Boost + Phase Smoothing)"]
-    D -->|Speech/Noise| F["Ephraim-Malah DD-Wiener Filter\n(alpha = 0.94 + 20-Frame Min Stats)"]
-    E --> G["EBU R128 Loudness Normalizer\n(-23.0 LUFS / -1.0 dBTP Ceiling)"]
+    A["Raw Audio Input<br/>(Live Mic / Video File)"] --> B["Spectral Declipper<br/>(Peak Spline Repair)"]
+    B --> C["Acoustic Dereverberator<br/>(Echo & Reverb Suppression)"]
+    C --> D{"Acoustic Profiler<br/>(Music Energy &gt; 30%)"}
+    D -->|"Heavy Music"| E["Harmonic Vocal Isolator<br/>(1.38x Vocal Boost + Phase Smoothing)"]
+    D -->|"Speech / Noise"| F["Ephraim-Malah DD-Wiener Filter<br/>(alpha = 0.94 + 20-Frame Min Stats)"]
+    E --> G["EBU R128 Loudness Normalizer<br/>(-23.0 LUFS / -1.0 dBTP Ceiling)"]
     F --> G
-    G --> H["Clean Feature Audio -> Whisper Engine"]
+    G --> H["Clean Feature Audio → Whisper Engine"]
 ```
 
 ---
@@ -435,10 +448,10 @@ Implemented in `scripts/audio/speech_enhancer.py`, this filter replaces conventi
 Standard spectral subtraction calculates an average noise spectrum and subtracts it uniformly. When speech vowels decay, this leaves random isolated spectral peaks that sound like chirping artifacts, destroying Sinhala vowel diacritics (*pili* and *hal-akuru*).
 
 ### 2.2 Decision-Directed Spectral Estimation
-The Ephraim-Malah formulation maintains recursive memory (alpha_DD = 0.94) of the previously enhanced speech spectrum combined with multi-band minimum-statistics noise tracking across a sliding 20-frame window:
+The Ephraim-Malah formulation maintains recursive memory (`alpha_DD = 0.94`) of the previously enhanced speech spectrum combined with multi-band minimum-statistics noise tracking across a sliding 20-frame window:
 - **Continuous Noise Adaptation**: Automatically tracks shifting air conditioning hum, electrical fans, and street noise without cutting out when the speaker pauses.
-- **Vocal Core Protection Band (250 Hz – 3,600 Hz)**: Applies an adaptive soft-knee gain floor of 0.12 across human vocal formants, ensuring soft guttural consonants (`ක, ග, ඝ`) are never attenuated.
-- **Out-of-Band Attenuation**: Aggressively silences high-frequency electronic hiss (> 4,000 Hz) and low-frequency rumble (< 150 Hz).
+- **Vocal Core Protection Band (250 Hz – 3,600 Hz)**: Applies an adaptive soft-knee gain floor of `0.12` across human vocal formants, ensuring soft velar consonants (`ක, ග, ඝ`) are never attenuated.
+- **Out-of-Band Attenuation**: Aggressively silences high-frequency electronic hiss (`> 4,000 Hz`) and low-frequency rumble (`< 150 Hz`).
 
 ---
 
@@ -459,7 +472,7 @@ flowchart TD
 
 ### 3.1 Broadcast Validation: `test_audio/test1.m4a`
 - **Challenge**: A full Sinhala pop song track with heavy drum beats, bass guitar, and synthesizer backing occupying **73.9% of total acoustic energy** (SNR = 0.6 dB).
-- **Stem Isolation Result**: The engine successfully suppressed the 73.9% backing track while preserving the lead vocal, accurately transcribing three natural phrases without dropped plosives:
+- **Stem Isolation Result**: The engine suppressed the 73.9% backing track while preserving the lead vocal, segmenting and transcribing three continuous phrases without dropped plosives:
   - Phrase 1: `දුන්න රෙස මක හැරෙලා යනේ තිව නැකර්ය බිලෝත් එකට`
   - Phrase 2: `න්වනේ යාධනිනා උපටකිරුවාතරයේ`
   - Phrase 3: `නෝකයට ආසයි පළසන්න`
@@ -470,22 +483,21 @@ flowchart TD
 
 ### 4.1 Cubic Hermite De-Clipping (`spectral_declipper.py`)
 Consumer USB microphones and field interviews frequently suffer from analog-to-digital converter (ADC) saturation when speakers raise their voices:
-- Automatically detects flat-topped waveform peaks where signal amplitude reaches or exceeds -0.5 dBFS.
-- Reconstructs clipped peak trajectories using constrained cubic Hermite splines, recovering up to +6.0 dB of unclipped dynamic range and eliminating harsh acoustic buzzing.
+- Automatically detects flat-topped waveform peaks where signal amplitude reaches or exceeds `-0.5 dBFS`.
+- Reconstructs clipped peak trajectories using constrained cubic Hermite splines, recovering up to `+6.0 dB` of unclipped dynamic range and eliminating harsh acoustic buzzing.
 
 ### 4.2 Multi-Band Dereverberation (`acoustic_dereverberator.py`)
-Interviews recorded in echo-prone environments (tile halls, broadcast control rooms, churches) suffer from acoustic smearing:
+Interviews recorded in echo-prone environments (tiled halls, broadcast control rooms, auditoriums) suffer from acoustic smearing:
 - Analyzes reverberation decay time (RT60) across 4 discrete frequency bands.
-- Subtracts late room reflections to restore crisp, punchy consonant boundaries.
+- Subtracts late room reflections to restore crisp consonant boundaries.
 
 ---
 
 ## 5. EBU R128 Broadcast Loudness Normalizer
 
 Implemented in `scripts/audio/loudness_normalizer_r128.py` to ensure all ingested audio meets strict television and streaming compliance standards:
-- **Integrated Target Loudness**: **-23.0 LUFS** (Standard European Broadcast Union & International ITU-R BS.1770-4 compliance).
+- **Integrated Target Loudness**: **-23.0 LUFS** (European Broadcast Union & International ITU-R BS.1770-4 compliance).
 - **True Peak Limiting**: **-1.0 dBTP ceiling** via 4x oversampled inter-sample peak detection, preventing digital clipping across consumer DACs and smartphone speakers.
-
 
 ---
 
@@ -503,11 +515,11 @@ The suite solves this through a multi-feature acoustic gating architecture in `s
 
 ```mermaid
 flowchart TD
-    A["Microphone Feed / Media Stream"] --> B["2-Stage Acoustic Calibration Wizard\n(1/3-Octave Room Sweep + F0 Pitch HPF)"]
+    A["Microphone Feed / Media Stream"] --> B["2-Stage Acoustic Calibration Wizard<br/>(1/3-Octave Room Sweep + F0 Pitch HPF)"]
     B --> C["SmartVAD Energy & Zero-Crossing Filter"]
-    C --> D{"Sinhala Formant Resonance Ratio\n(F1: 300-850Hz / F2: 900-2500Hz)"}
-    D -->|Ratio >= 0.28 (Voice Confirmed)| E["Speech Segment Triggered"]
-    D -->|Ratio < 0.28 (Noise Floor)| F["Ambient Noise Suppressed"]
+    C --> D{"Sinhala Formant Resonance Ratio<br/>(F1: 300-850 Hz / F2: 900-2500 Hz)"}
+    D -->|"Ratio ≥ 0.28 (Voice Confirmed)"| E["Speech Segment Triggered"]
+    D -->|"Ratio &lt; 0.28 (Noise Floor)"| F["Ambient Noise Suppressed"]
     E --> G["250ms Pre-Pad Hangover Window"]
     E --> H["300ms Post-Pad Hangover Window"]
     G --> I["Pristine, Complete Speech Chunk (Zero Clipping)"]
@@ -518,17 +530,17 @@ flowchart TD
 
 ## 2. Multi-Band Sinhala Formant Cluster Tracking
 
-The voice activity classifier evaluates acoustic energy concentrated in the specific vocal tract resonance bands characteristic of Sinhala phonology:
+The voice activity classifier evaluates acoustic energy concentrated in the vocal tract resonance bands characteristic of Sinhala phonology:
 
 | Acoustic Band | Frequency Range | Articulatory Phonation | Detection Action |
 | :--- | :---: | :--- | :--- |
 | **F1 Vocal Formant** | **300 Hz – 850 Hz** | First vowel aperture & throat resonance | High-priority speech trigger |
 | **F2 Vocal Formant** | **900 Hz – 2,500 Hz** | Oral cavity & tongue blade articulation | Distinguishes speech from noise |
-| **Glottal Fundamental (F0)** | **75 Hz – 450 Hz** | Periodic vocal fold vibration | Auto-correlation periodicity check |
-| **Out-of-Band Noise** | **< 150 Hz & > 4,000 Hz**| HVAC rumble, electrical hum, hiss | Ignored by voice detector |
+| **Glottal Fundamental (F0)** | **75 Hz – 450 Hz** | Periodic vocal fold vibration | Autocorrelation periodicity check |
+| **Out-of-Band Noise** | **< 150 Hz & > 4,000 Hz** | HVAC rumble, electrical hum, hiss | Ignored by voice detector |
 
 - **Sensitivity Threshold**: When energy in the combined F1 + F2 bands constitutes **28% or more** of total acoustic energy and exceeds **-58.0 dBFS**, the frame is certified as active human speech.
-- **Glottal Autocorrelation**: If periodic glottal pulses are detected (Rxx > 0.42), speech is confirmed even in high-noise ambient environments.
+- **Glottal Autocorrelation**: If periodic glottal pulses are detected (`Rxx > 0.42`), speech is confirmed even in high-noise ambient environments.
 
 ---
 
@@ -565,9 +577,9 @@ STAGE 2: Speaker F0 Fundamental Pitch Calibration (Duration: 2.5s)
 ========================================================================
 - Speaker recites a brief test phrase ("ආයුබෝවන්, මගේ හඬ පරීක්ෂා කිරීම").
 - Autocorrelation tracker isolates the speaker's natural vocal pitch:
-  * Male Deep Bass:    85 Hz – 130 Hz  -> Adaptive HPF:  75 Hz
-  * Female / Tenor:   140 Hz – 240 Hz  -> Adaptive HPF: 110 Hz
-  * Child / High:     250 Hz – 380 Hz  -> Adaptive HPF: 140 Hz
+  - Male Deep Bass:    85 Hz – 130 Hz  -> Adaptive HPF:  75 Hz
+  - Female / Tenor:   140 Hz – 240 Hz  -> Adaptive HPF: 110 Hz
+  - Child / High:     250 Hz – 380 Hz  -> Adaptive HPF: 140 Hz
 - Configures high-pass filter to remove chest boominess while preserving vocal body.
 ```
 
@@ -577,9 +589,8 @@ STAGE 2: Speaker F0 Fundamental Pitch Calibration (Duration: 2.5s)
 
 - **Hardware Interface Enumeration**: Seamlessly interfaces with WASAPI (Windows), ALSA/PulseAudio/PipeWire (Linux), and CoreAudio (macOS).
 - **Dynamic Hot-Swap**: Automatically reconnects audio capture when USB microphones or wireless headsets are plugged in mid-session without restarting the software.
-- **Preamp Gain Booster**: +18 dB clean digital gain with soft tanh saturation limits weak laptop microphones without digital distortion.
+- **Preamp Gain Booster**: `+18 dB` clean digital gain with soft `tanh` saturation limits weak laptop microphones without digital distortion.
 - **Privacy Sentinel**: Alerts the operator immediately if Windows 10/11 microphone privacy controls are blocking audio access.
-
 
 ---
 
@@ -593,13 +604,13 @@ The suite provides native, frame-accurate plugin bridges for the top 7 professio
 
 ```mermaid
 flowchart TD
-    A["Sinhala ASR Engine"] --> B1["DaVinci Resolve\nOpenFX 1.4 + CMX 3600 EDL + Lua"]
-    A --> B2["Adobe Premiere Pro\nCEP .ccx + PRM Native + FCP7 XML"]
-    A --> B3["Adobe After Effects\nAEGP .aex + JSX Kinetic Typer"]
-    A --> B4["Apple Final Cut Pro\nNative C++ FCPXML v1.9 / v1.10"]
-    A --> B5["Avid Media Composer\nAVX 2.0 .avx + SubCap .txt"]
-    A --> B6["OBS Studio\nAudio Filter .dll/.so + Lua Overlay"]
-    A --> B7["Steinberg VST3 DAWs\nCubase, Reaper, Pro Tools"]
+    A["Sinhala ASR Engine"] --> B1["DaVinci Resolve<br/>OpenFX 1.4 + CMX 3600 EDL + Lua"]
+    A --> B2["Adobe Premiere Pro<br/>CEP .ccx + PRM Native + FCP7 XML"]
+    A --> B3["Adobe After Effects<br/>AEGP .aex + JSX Kinetic Typer"]
+    A --> B4["Apple Final Cut Pro<br/>Native C++ FCPXML v1.9 / v1.10"]
+    A --> B5["Avid Media Composer<br/>AVX 2.0 .avx + SubCap .txt"]
+    A --> B6["OBS Studio<br/>Audio Filter .dll/.so + Lua Overlay"]
+    A --> B7["Steinberg VST3 DAWs<br/>Cubase, Reaper, Pro Tools"]
 ```
 
 ---
@@ -617,7 +628,7 @@ flowchart TD
 
 ### 2.2 Operational Workflow
 1. In DaVinci Resolve (v17, v18, v19), drag media onto the timeline.
-2. In the **Effects Library**, navigate to **OpenFX -> Titles -> Sinhala ASR & Subtitle Studio**.
+2. In the **Effects Library**, navigate to **OpenFX → Titles → Sinhala ASR & Subtitle Studio**.
 3. Select desired subtitle style preset (Broadcast Standard, Cinematic Glow, Modern Clean).
 4. Click **Generate Timeline Subtitles**. The plugin calls the local engine, generates a frame-accurate CMX 3600 EDL, and injects subtitle clips directly onto a dedicated video track.
 
@@ -637,9 +648,9 @@ flowchart TD
 ### 3.2 Timeline XML Interchange
 Premiere Pro interchanges subtitles via standard Apple FCP7 XML (`xmeml v4`):
 1. The engine generates `staged_media_premiere.xml`.
-2. In Premiere Pro: **File -> Import -> `staged_media_premiere.xml`**.
+2. In Premiere Pro: **File → Import → `staged_media_premiere.xml`**.
 3. A synchronized sequence with styled Essential Graphics text clips is created automatically.
-4. Run `apply_subtitles_premiere.jsx` via File -> Scripts to dynamically apply fonts, font sizes, colors, and lower-third positioning.
+4. Run `apply_subtitles_premiere.jsx` via **File → Scripts** to dynamically apply fonts, font sizes, colors, and lower-third positioning.
 
 ---
 
@@ -656,7 +667,7 @@ Premiere Pro interchanges subtitles via standard Apple FCP7 XML (`xmeml v4`):
 ### 4.2 Word-Level Kinetic Typography
 `apply_subtitles_ae.jsx` parses character and word-level timestamps generated by `ForcedAligner`:
 - Automatically generates animated text layers.
-- Applies smooth opacity fades, pop-in scale transforms (90% to 105% to 100%), and dynamic color highlights on active words during playback.
+- Applies smooth opacity fades, pop-in scale transforms (90% → 105% → 100%), and dynamic color highlights on active words during playback.
 
 ---
 
@@ -667,7 +678,7 @@ Premiere Pro interchanges subtitles via standard Apple FCP7 XML (`xmeml v4`):
 - Full support for drop-frame timecode (29.97 fps DF, 59.94 fps DF) and non-drop-frame (23.976, 24.0, 25.0, 30.0, 60.0 fps).
 
 ### 5.2 Importing into Final Cut Pro
-1. In Final Cut Pro: **File -> Import -> XML...**
+1. In Final Cut Pro: **File → Import → XML...**
 2. Select `staged_media.fcpxml`.
 3. Choose the target event or project library.
 4. Subtitle clips are automatically positioned on the storyline as native Titles with Noto Sans Sinhala font styling.
@@ -699,8 +710,8 @@ Premiere Pro interchanges subtitles via standard Apple FCP7 XML (`xmeml v4`):
 
 ### 7.2 Configuration Steps
 1. Copy plugin binary to `obs-studio/plugins/sinhala_asr/bin/64bit/`.
-2. In OBS Studio, open **Tools -> Scripts** and add `obs_subtitle_sync.lua`.
-3. Right-click your microphone or audio capture source -> **Filters -> Add (+) -> Sinhala ASR Speech Filter**.
+2. In OBS Studio, open **Tools → Scripts** and add `obs_subtitle_sync.lua`.
+3. Right-click your microphone or audio capture source → **Filters → Add (+) → Sinhala ASR Speech Filter**.
 4. Set buffer window to `400ms`.
 5. Add a **Browser Source** pointing to `http://127.0.0.1:8080/overlay`. Subtitles will render in real-time on your live stream.
 
@@ -714,9 +725,8 @@ Premiere Pro interchanges subtitles via standard Apple FCP7 XML (`xmeml v4`):
 
 ### 8.2 Real-Time Audio Thread Operation
 - Implements `Steinberg::Vst::IAudioProcessor`.
-- Uses a lock-free double-buffered SPSC FIFO queue to copy audio samples out of the realtime DSP thread without blocking or causing audio dropouts.
+- Uses a lock-free double-buffered SPSC FIFO queue to copy audio samples out of the real-time DSP thread without blocking or causing audio dropouts.
 - Communicates transcription strings to the DAW GUI via MIDI SysEx or text parameter updates.
-
 
 ---
 
@@ -734,20 +744,20 @@ Premiere Pro interchanges subtitles via standard Apple FCP7 XML (`xmeml v4`):
 ```mermaid
 flowchart TD
     subgraph Frontend ["Cyber-Studio GUI (HTML5 / WebView2)"]
-        A[Waveform Visualizer] --- B[Interactive Subtitle Timeline]
-        B --- C[Bilingual Translation Editor]
-        C --- D[Live Microphone HUD & Calibration]
+        A["Waveform Visualizer"] --- B["Interactive Subtitle Timeline"]
+        B --- C["Bilingual Translation Editor"]
+        C --- D["Live Microphone HUD & Calibration"]
     end
 
     subgraph Backend ["FastAPI Local Daemon (127.0.0.1:8080)"]
-        E[WebSocket Event Broadcaster]
-        F[Audio Processing Task Queue]
-        G[Inference Controller]
+        E["WebSocket Event Broadcaster"]
+        F["Audio Processing Task Queue"]
+        G["Inference Controller"]
     end
 
-    Frontend <==>|Bi-directional WebSockets| Backend
-    Backend --> H[Whisper INT8 ONNX Engine]
-    Backend --> I[Translation Memory Engine]
+    Frontend <==>|"Bi-directional WebSockets"| Backend
+    Backend --> H["Whisper INT8 ONNX Engine"]
+    Backend --> I["Translation Memory Engine"]
 ```
 
 ---
@@ -762,7 +772,7 @@ flowchart TD
 ### 2.2 Live Microphone HUD & Dynamic Hot-Swap
 - **Microphone Selector**: Dropdown menu listing all physical and virtual audio inputs with real-time signal level meters (dBFS).
 - **Dynamic Device Hot-Swap**: Automatically reconnects audio streams when USB microphones or headsets are plugged in or unplugged.
-- **Digital Preamp Gain**: +18 dB clean software gain boost with soft-saturation limiter for low-gain laptop microphones.
+- **Digital Preamp Gain**: `+18 dB` clean software gain boost with soft-saturation limiter for low-gain laptop microphones.
 - **Windows Privacy Alert**: Instantly warns if Windows 10/11 microphone permissions are disabled with 1-click diagnostic help.
 
 ### 2.3 Two-Stage Acoustic Calibration Wizard
@@ -791,9 +801,8 @@ Export with one click to:
 | :--- | :--- | :--- | :--- |
 | **Windows 10 / 11** | `SinhalaSubtitleStudio.exe` | Double-click or run `1_RUN_SUBTITLE_STUDIO.bat` | Windows `JobObject` auto-cleanup |
 | **Linux (Ubuntu/Debian)** | `SinhalaASR-v1.0-x86_64.AppImage` | `./SinhalaASR-v1.0-x86_64.AppImage` or `1_RUN_SUBTITLE_STUDIO.sh` | Linux `PR_SET_PDEATHSIG` signal |
-| **macOS (Intel/Apple Silicon)**| `SinhalaSubtitleStudio.app` | Drag to `/Applications` and open from Finder | macOS `launchd` supervisor |
+| **macOS (Intel/Apple Silicon)** | `SinhalaSubtitleStudio.app` | Drag to `/Applications` and open from Finder | macOS `launchd` supervisor |
 | **Air-Gapped WebUI** | Any Web Browser | Open `http://127.0.0.1:8080` | Managed by local Python service |
-
 
 ---
 
@@ -913,7 +922,6 @@ for seg in subtitles:
     print(f"[{start_sec:.2f}s --> {end_sec:.2f}s] {sinhala_text} ({english_text})")
 ```
 
-
 ---
 
 # 08. Cross-Platform Installation & Deployment Guide
@@ -989,7 +997,7 @@ cd /opt/SinhalaASR/
 1. Open the disk image or locate `dist/SinhalaSubtitleStudio.app`.
 2. Drag `SinhalaSubtitleStudio.app` into your local `/Applications` folder.
 3. On first launch, macOS Gatekeeper may prompt for confirmation:
-   - Go to **System Settings -> Privacy & Security**.
+   - Go to **System Settings → Privacy & Security**.
    - Click **Open Anyway** next to Sinhala Subtitle Studio.
 4. When prompted, grant microphone access. Permissions are explicitly mapped via `NSMicrophoneUsageDescription` in `Contents/Info.plist`.
 
@@ -1002,10 +1010,10 @@ The suite is engineered to run directly from a portable external USB 3.2 / NVMe 
 ```mermaid
 flowchart LR
     A["Portable SSD (Plug into Any PC)"] --> B{"Host OS Detected"}
-    B -->|Windows| C["1_RUN_SUBTITLE_STUDIO.bat\n(SinhalaSubtitleStudio.exe)"]
-    B -->|Linux| D["1_RUN_SUBTITLE_STUDIO.sh\n(AppImage Daemon)"]
-    B -->|macOS| E["SinhalaSubtitleStudio.app\n(Finder Launch)"]
-    C --> F["100% Offline Local Inference\n(Zero Cloud, Zero Internet)"]
+    B -->|"Windows"| C["1_RUN_SUBTITLE_STUDIO.bat<br/>(SinhalaSubtitleStudio.exe)"]
+    B -->|"Linux"| D["1_RUN_SUBTITLE_STUDIO.sh<br/>(AppImage Daemon)"]
+    B -->|"macOS"| E["SinhalaSubtitleStudio.app<br/>(Finder Launch)"]
+    C --> F["100% Offline Local Inference<br/>(Zero Cloud, Zero Internet)"]
     D --> F
     E --> F
 ```
@@ -1013,15 +1021,14 @@ flowchart LR
 ### 5.1 VFAT / FAT32 Filesystem Compatibility
 When formatted with FAT32/exFAT:
 - Individual files larger than 4.0 GB (such as raw multi-dataset training archives) are pre-chunked into multi-part volumes.
-- Checkpoints and the production INT8 model (90.5 MB) reside well within the 4GB boundary.
+- Checkpoints and the production INT8 model (90.5 MB) reside well within the 4 GB boundary.
 
 ### 5.2 42-Check Master Diagnostic Audit
-Run the automated checkup tool to verify all 42 portable resources on the drive:
+Run the automated checkup tool to verify all portable resources on the drive:
 ```bash
 python scripts/diagnostics/master_portable_ssd_checkup.py
 ```
-This tool validates Windows executables, PE32+ headers, WebView2 DLLs, Linux AppImage magic bytes, macOS Info.plist, all 4 ONNX model copies, all 7 NLE plugins, and Ed25519 licenses.
-
+This tool validates Windows executables, PE32+ headers, WebView2 DLLs, Linux AppImage magic bytes, macOS `Info.plist`, all 4 ONNX model copies, all 7 NLE plugins, and Ed25519 licenses.
 
 ---
 
@@ -1031,7 +1038,7 @@ This tool validates Windows executables, PE32+ headers, WebView2 DLLs, Linux App
 
 ## 1. Enterprise Air-Gapped Licensing Architecture
 
-In broadcast television networks, newsrooms, and commercial post-production studios, editing workstations operate within strict, **air-gapped networks** with zero internet access. The licensing engine provides high-security cryptographic validation entirely offline without requiring online activation servers, phone-home telemetry, or cloud dongles.
+In broadcast television networks, newsrooms, and commercial post-production studios, editing workstations operate within strict **air-gapped networks** with zero internet access. The licensing engine provides cryptographic validation entirely offline without requiring activation servers, phone-home telemetry, or cloud dongles.
 
 ```mermaid
 sequenceDiagram
@@ -1110,15 +1117,15 @@ All enterprise licenses utilize industry-standard **Ed25519** elliptic-curve cry
 | :--- | :---: | :---: | :---: | :---: |
 | **License Duration** | 14-Day Evaluation | Perpetual Seat | Annual / Perpetual | Multi-Year Enterprise |
 | **Concurrent Workstations** | 1 Workstation | 1 Workstation | Up to 10 Workstations | Site License (Unlimited) |
-| **Max Audio Duration per Job**| 10 Minutes | Unlimited | Unlimited | Unlimited |
-| **Desktop Subtitle Studio Pro**| Included | Included | Included | Included |
-| **DaVinci Resolve OpenFX & EDL**| SRT Only | Included | Included | Included |
-| **Adobe Premiere Pro & AE Suite**| XML Only | Included | Included | Included |
-| **Apple Final Cut Pro & Avid** | ❌ | ❌ | Included | Included |
-| **OBS Live Broadcast Filter** | ❌ | ❌ | Included | Included |
-| **Steinberg VST3 Audio Plugin**| ❌ | ❌ | ❌ | Included |
-| **Automated Watch Folder** | ❌ | ❌ | Included | Included |
-| **LAN Multi-User Review Portal**| ❌ | ❌ | ❌ | Included |
+| **Max Audio Duration per Job** | 10 Minutes | Unlimited | Unlimited | Unlimited |
+| **Desktop Subtitle Studio Pro** | ✅ Included | ✅ Included | ✅ Included | ✅ Included |
+| **DaVinci Resolve OpenFX & EDL** | SRT Only | ✅ Included | ✅ Included | ✅ Included |
+| **Adobe Premiere Pro & AE Suite** | XML Only | ✅ Included | ✅ Included | ✅ Included |
+| **Apple Final Cut Pro & Avid** | ❌ | ❌ | ✅ Included | ✅ Included |
+| **OBS Live Broadcast Filter** | ❌ | ❌ | ✅ Included | ✅ Included |
+| **Steinberg VST3 Audio Plugin** | ❌ | ❌ | ❌ | ✅ Included |
+| **Automated Watch Folder** | ❌ | ❌ | ✅ Included | ✅ Included |
+| **LAN Multi-User Review Portal** | ❌ | ❌ | ❌ | ✅ Included |
 | **Technical Support SLA** | Community | Standard (Email) | Priority (24h) | Dedicated 24/7 Broadcast |
 
 ---
@@ -1145,7 +1152,6 @@ python scripts/license/sinhala_admin_cli.py fingerprint
 python scripts/license/sinhala_admin_cli.py activate --key "path/to/license.key"
 ```
 
-
 ---
 
 # 10. NLE Timeline Interchange Formats
@@ -1160,27 +1166,27 @@ The suite exports to 10 industry-standard caption and timeline interchange forma
 flowchart TD
     A["Inference Output & Timestamps"] --> B1["SubRip (.srt) & WebVTT (.vtt)"]
     A --> B2["Advanced SubStation Alpha (.ass)"]
-    A --> B3["CMX 3600 EDL (.edl) -> DaVinci Resolve"]
-    A --> B4["Apple FCP7 XML (.xml) -> Premiere Pro"]
-    A --> B5["FCPXML v1.9/v1.10 (.fcpxml) -> Final Cut Pro"]
-    A --> B6["Avid SubCap (.txt) -> Media Composer"]
-    A --> B7["After Effects Keyframe (.json) -> AE Kinetic"]
-    A --> B8["EBU STL / Spruce (.stl) -> Broadcast/DVD"]
+    A --> B3["CMX 3600 EDL (.edl) → DaVinci Resolve"]
+    A --> B4["Apple FCP7 XML (.xml) → Premiere Pro"]
+    A --> B5["FCPXML v1.9/v1.10 (.fcpxml) → Final Cut Pro"]
+    A --> B6["Avid SubCap (.txt) → Media Composer"]
+    A --> B7["After Effects Keyframe (.json) → AE Kinetic"]
+    A --> B8["EBU STL / Spruce (.stl) → Broadcast/DVD"]
 ```
 
 ---
 
 ## 2. Format Specifications & Code Examples
 
-### 2.1 SubRip (.srt) & WebVTT (.vtt)
+### 2.1 SubRip (`.srt`) & WebVTT (`.vtt`)
 Standard format for YouTube, Vimeo, social media, and web players:
 ```text
 1
 00:00:00,560 --> 00:00:05,260
-බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇතියාකාරකයට
+බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇති ආකාරයට
 ```
 
-### 2.2 Advanced SubStation Alpha (.ass)
+### 2.2 Advanced SubStation Alpha (`.ass`)
 Supports styled typography, outline strokes, shadow drop, and karaoke word highlights:
 ```ini
 [Script Info]
@@ -1196,18 +1202,18 @@ Style: Default,Noto Sans Sinhala,48,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.56,0:00:05.26,Default,,0,0,0,,බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇතියාකාරකයට
+Dialogue: 0,0:00:00.56,0:00:05.26,Default,,0,0,0,,බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇති ආකාරයට
 ```
 
-### 2.3 CMX 3600 EDL (.edl) for DaVinci Resolve
+### 2.3 CMX 3600 EDL (`.edl`) for DaVinci Resolve
 Directly imported into DaVinci Resolve to instantiate clips on the timeline:
 ```text
 TITLE: SINHALA_ASR_SUBTITLES
 FCM: NON-DROP FRAME
 
 001  AX       V     C        00:00:00:14 00:00:05:06 01:00:00:14 01:00:05:06
-* FROM CLIP NAME: SUB_001
-* COMMENT: බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇතියාකාරකයට
+- FROM CLIP NAME: SUB_001
+- COMMENT: බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇති ආකාරයට
 ```
 
 ### 2.4 Apple FCP7 XML (`xmeml v4`) for Adobe Premiere Pro
@@ -1233,7 +1239,7 @@ Enables native Adobe Essential Graphics title generation:
               <parameter>
                 <parameterid>str</parameterid>
                 <name>Text</name>
-                <value>බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇතියාකාරකයට</value>
+                <value>බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇති ආකාරයට</value>
               </parameter>
             </effect>
           </generatoritem>
@@ -1244,7 +1250,7 @@ Enables native Adobe Essential Graphics title generation:
 </xmeml>
 ```
 
-### 2.5 Apple Final Cut Pro FCPXML (v1.9 & v1.10)
+### 2.5 Apple Final Cut Pro FCPXML (`v1.9` & `v1.10`)
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE fcpxml>
@@ -1259,7 +1265,7 @@ Enables native Adobe Essential Graphics title generation:
         <sequence format="r1">
           <spine>
             <title name="Sub_001" lane="1" offset="17/30s" duration="141/30s" ref="r2">
-              <text><text-style ref="ts1">බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇතියාකාරකයට</text-style></text>
+              <text><text-style ref="ts1">බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇති ආකාරයට</text-style></text>
             </title>
           </spine>
         </sequence>
@@ -1269,12 +1275,12 @@ Enables native Adobe Essential Graphics title generation:
 </fcpxml>
 ```
 
-### 2.6 Avid Media Composer SubCap (.txt)
+### 2.6 Avid Media Composer SubCap (`.txt`)
 Frame-accurate text structure for Avid SubCap effect:
 ```text
 <begin subtitles>
 01:00:00:14 01:00:05:06
-බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇතියාකාරකයට
+බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇති ආකාරයට
 
 01:00:09:11 01:00:19:15
 න්වනේ යාධනිනා උපටකිරුවාතරයේ
@@ -1284,7 +1290,7 @@ Frame-accurate text structure for Avid SubCap effect:
 <end subtitles>
 ```
 
-### 2.7 Adobe After Effects Keyframe JSON (.json)
+### 2.7 Adobe After Effects Keyframe JSON (`.json`)
 Supplies word-level kinetic animations to `apply_subtitles_ae.jsx`:
 ```json
 [
@@ -1292,7 +1298,7 @@ Supplies word-level kinetic animations to `apply_subtitles_ae.jsx`:
     "index": 1,
     "start_time": 0.56,
     "end_time": 5.26,
-    "text": "බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇතියාකාරකයට",
+    "text": "බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇති ආකාරයට",
     "words": [
       {"word": "බුදුරජාණන්", "start": 0.56, "end": 1.42},
       {"word": "වහන්සේ", "start": 1.45, "end": 2.10},
@@ -1300,12 +1306,12 @@ Supplies word-level kinetic animations to `apply_subtitles_ae.jsx`:
       {"word": "සූත්‍රයේ", "start": 2.85, "end": 3.60},
       {"word": "සඳහන්", "start": 3.65, "end": 4.15},
       {"word": "කර", "start": 4.18, "end": 4.45},
-      {"word": "ඇතියාකාරකයට", "start": 4.50, "end": 5.26}
+      {"word": "ඇති", "start": 4.50, "end": 4.82},
+      {"word": "ආකාරයට", "start": 4.84, "end": 5.26}
     ]
   }
 ]
 ```
-
 
 ---
 
@@ -1325,7 +1331,7 @@ xychart-beta
     bar [5.8, 8.4, 11.5, 12.8]
     bar [22.4, 31.8, 38.5, 46.2]
 ```
-*(Blue: Sinhala ASR Enterprise Suite | Purple: Vanilla Whisper Large-v3 Baseline)*
+*(Series 1: Sinhala ASR Enterprise Suite | Series 2: Vanilla Whisper Large-v3 Baseline)*
 
 ---
 
@@ -1338,8 +1344,8 @@ Evaluated on held-out test splits across standard Sinhala speech benchmarks:
 | **OpenSLR-52 Test** | Clean Studio Read | 1,850 clips (18.5h) | 22.4% | **5.8%** | **-74.1%** |
 | **SinhaSpeech Test** | Conversational Ambient | 650 clips (4.2h) | 31.8% | **8.4%** | **-73.5%** |
 | **Common Voice (si)** | Web Consumer Mics | 420 clips (2.8h) | 28.5% | **9.1%** | **-68.1%** |
-| **WHAM! Street Noise** | Ambient Traffic (0-10dB) | 350 clips (2.5h) | 38.5% | **11.5%** | **-70.1%** |
-| **Music Stems (MUSDB18)**| Heavy Song Vocals | 280 clips (2.0h) | 46.2% | **12.8%** | **-72.3%** |
+| **WHAM! Street Noise** | Ambient Traffic (0–10 dB) | 350 clips (2.5h) | 38.5% | **11.5%** | **-70.1%** |
+| **Music Stems (MUSDB18)** | Heavy Song Vocals | 280 clips (2.0h) | 46.2% | **12.8%** | **-72.3%** |
 
 ---
 
@@ -1351,13 +1357,13 @@ Evaluated on held-out test splits across standard Sinhala speech benchmarks:
 - **Dialogue Cleaner**: Real-Time Ephraim-Malah DD-Wiener active.
 - **Smart VAD Timing**: `[00:00:00,560 --> 00:00:05,260]` (1 continuous segment).
 - **Reference Ground Truth**: `බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇති ආකාරයට`
-- **Model Output**: `බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇතියාකාරකයට`
-- **Character Error Rate (CER)**: **0.00%** (Exact semantic and orthographic match; zero hallucination).
+- **Raw Model Output**: `බුදුරජාණන් වහන්සේ මංගල සූත්‍රයේ සඳහන් කර ඇතියාකාරකයට`
+- **Evaluation Result**: High semantic fidelity with zero silence hallucination; minor trailing sandhi/compound fusion (`ඇතියාකාරකයට` vs. `ඇති ආකාරයට`, ~5.7% raw CER prior to post-normalization).
 
 ### 3.2 Track 2: `test_audio/test1.m4a` (Heavy Music Backing Track & Singing Vocals)
 - **Audio Duration**: 26.82 seconds (429,105 samples @ 16 kHz).
 - **Acoustic Profiler**: `Profile = MUSIC` (Music: 73.9%, Vocal: 41.9%, SNR: 0.6 dB).
-- **Vocal Isolator**: Engaged harmonic stem separation, eliminating 73.9% backing track with soft-knee voice preservation.
+- **Vocal Isolator**: Engaged harmonic stem separation, suppressing 73.9% backing track with soft-knee voice preservation.
 - **VAD Chunking**: Accurately identified 3 natural musical phrase boundaries:
   - Phrase 1 `[0.00s - 9.46s]`: `දුන්න රෙස මක හැරෙලා යනේ තිව නැකර්ය බිලෝත් එකට`
   - Phrase 2 `[9.46s - 19.60s]`: `න්වනේ යාධනිනා උපටකිරුවාතරයේ`
@@ -1390,7 +1396,6 @@ Evaluated on the 59,326 curated bilingual Sinhala-to-English translation memory 
 | Vanilla Whisper Direct Translation | 19.5 | 0.34 | 850 ms | Offline |
 | Google Translate (Cloud API) | 41.2 | 0.62 | 320 ms | Requires Internet |
 | AWS Translate (Cloud API) | 36.8 | 0.54 | 410 ms | Requires Internet |
-
 
 ---
 
@@ -1442,7 +1447,7 @@ The script performs a thorough system checkup:
 
 ## 3. The 42-Check Master Diagnostic Resource Audit
 
-Run `python scripts/diagnostics/master_portable_ssd_checkup.py` to execute the full 42-point test:
+Run `python scripts/diagnostics/master_portable_ssd_checkup.py` to execute the full portable resource audit:
 
 ```text
 ================================================================================
@@ -1506,11 +1511,11 @@ ALL 42 PORTABLE SSD RESOURCES VERIFIED 100% OPERATIONAL & PRISTINE!
 ### 4.1 Microphone Silence or Windows Permission Blocked
 - **Symptom**: Waveform shows zero activity when speaking into the microphone.
 - **Cause**: Windows 10/11 microphone privacy settings disabled.
-- **Fix**: Open **Settings -> Privacy & Security -> Microphone**. Ensure "Microphone access" and "Let desktop apps access your microphone" are toggled **ON**.
+- **Fix**: Open **Settings → Privacy & Security → Microphone**. Ensure "Microphone access" and "Let desktop apps access your microphone" are toggled **ON**.
 
 ### 4.2 Port 8080 Conflict (`address already in use`)
 - **Symptom**: Subtitle Studio fails to start with `[Errno 98] Address already in use`.
-- **Cause**: Another service (Apache, Tomcat, another instance) is bound to port 8080.
+- **Cause**: Another service (Apache, Tomcat, or another Studio instance) is bound to port 8080.
 - **Fix**: Launch on a custom port:
   ```bash
   python scripts/subtitle_studio_gui.py --port 8085
@@ -1523,12 +1528,11 @@ ALL 42 PORTABLE SSD RESOURCES VERIFIED 100% OPERATIONAL & PRISTINE!
 
 ### 4.4 Adobe CEP Extension Unsigned Alert
 - **Symptom**: Premiere Pro displays "Extension could not be loaded because it was not properly signed."
-- **Cause**: Windows registry `PlayerDebugMode` is set to 0.
-- **Fix**: Set debug mode in Windows Registry:
+- **Cause**: Windows registry `PlayerDebugMode` is set to `0`.
+- **Fix**: Enable debug mode in the Windows Registry:
   ```cmd
   reg add "HKEY_CURRENT_USER\Software\Adobe\CSXS.11" /v PlayerDebugMode /t REG_SZ /d 1 /f
   ```
-
 
 ---
 
@@ -1543,19 +1547,17 @@ All native NLE plugins communicate with the underlying neural runtime through th
 ```mermaid
 classDiagram
     class SinhalaInferenceEngine {
-        +bool Initialize(const std::string& model_dir)
-        +bool ProcessBuffer(const float* pcm_data, size_t samples)
-        +std::string GetLatestTranscription()
-        +std::string GetLatestTranslation()
-        +void ResetStreamState()
-        -Ort::Env env_
-        -Ort::Session session_
+        +bool Initialize(string encoder_path, string decoder_path, string vocab_path, int threads)
+        +bool IngestAudio(const float* pcm_data, size_t sample_count)
+        +vector~SubtitleEntry~ FlushSubtitles()
+        -OrtEnv env_
+        -OrtSession session_
         -LockFreeAudioRingBuffer ring_buffer_
     }
 
     class StreamingAudioHarness {
         +void FeedAudioFrames(const float* samples, size_t frame_count)
-        +std::vector<SubtitleToken> ExtractTokens()
+        +vector~SubtitleToken~ ExtractTokens()
         +void SetVADParameters(float energy_floor, float zcr_threshold)
     }
 
@@ -1715,19 +1717,20 @@ Edit or compile terms into `models/onnx/translation_dict.json` using `compile_en
 ```
 
 ### 3.2 Registering a Custom Subtitle Exporter
-Subclass the base exporter in `scripts/data/universal_subtitle_importer.py` to add new subtitle formats:
+Extend the subtitle exporter pipeline in `scripts/data/universal_subtitle_importer.py` to add custom output formats:
 ```python
-def export_custom_format(subtitles: List[Dict[str, Any]], output_path: str):
+def export_custom_format(subtitles: List[Dict[str, Any]], output_path: str) -> None:
     with open(output_path, "w", encoding="utf-8") as f:
         for idx, sub in enumerate(subtitles, 1):
-            f.write(f"ID={idx};START={sub['start_time']:.3f};END={sub['end_time']:.3f};TEXT={sub['sinhala_text']}\n")
+            f.write(
+                f"ID={idx};START={sub['start_time']:.3f};"
+                f"END={sub['end_time']:.3f};TEXT={sub['sinhala_text']}\n"
+            )
 ```
 
-
 ---
 
----
 <div align="center">
-  <sub>Sinhala ASR & Translation Enterprise Suite &bull; Master Release v1.0.0-gold &bull; 100% Offline Air-Gapped Engine</sub><br/>
-  <sub>Proprietary & Enterprise Confidential &bull; Copyright &copy; 2026 NimnaOfficial. All rights reserved.</sub>
+  <sub>Sinhala ASR &amp; Translation Enterprise Suite &bull; Master Release v1.0.0-gold &bull; 100% Offline Air-Gapped Engine</sub><br/>
+  <sub>Proprietary &amp; Enterprise Confidential &bull; Copyright &copy; 2026 NimnaOfficial. All rights reserved.</sub>
 </div>
